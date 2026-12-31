@@ -15,7 +15,7 @@ npm run setup
 npm run dev
 ```
 
-Open http://localhost:3000. `npm run setup` creates the database and adds sample events and accounts.
+Open http://localhost:3000. `npm run setup` creates the database and adds sample events and accounts. To start over, stop the server, delete the `data` folder and run it again.
 
 npm 12 reports that some install scripts were blocked. Nothing here needs them.
 
@@ -39,7 +39,6 @@ They come from `prisma/seed.ts`, which refuses to run when `NODE_ENV=production`
 | `npm run lint`      | ESLint, with warnings treated as errors               |
 | `npm test`          | Unit and service tests, on temporary SQLite databases |
 | `npm run test:e2e`  | Browser tests against a production build              |
-| `npm run db:reset`  | Deletes local data and seeds again                    |
 
 Browser tests need Chromium once: `npx playwright install chromium`. They use port 3210 and their own database in `.tmp/`, so your local data is untouched.
 
