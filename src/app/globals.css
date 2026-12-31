@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+/*
+ * Modelled on printed railway timetables: upcoming events sit on the yellow
+ * departures sheet, past ones on the pale arrivals sheet. Black rules, one
+ * typeface, no rounded corners, no shadows. Red only for things to act on.
+ */
+@theme {
+  --font-sans: "Archivo Variable", "Helvetica Neue", Arial, sans-serif;
+  --color-ink: #12120f;
+  --color-soft: #5a5a53;
+  --color-rule: #cfcfc8;
+  --color-sheet: #ffd02b;
+  --color-sheet-tint: #fff3c4;
+  --color-arrivals: #e3e5e1;
+  --color-alert: #b3121d;
+  --radius-*: initial;
+  --shadow-*: initial;
+}
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-white font-sans text-base text-ink antialiased;
+    font-variant-numeric: tabular-nums;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: var(--color-ink);
+    color: var(--color-sheet);
+  }
+  button,
+  select,
+  summary,
+  label[for] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+}
+
+@layer components {
+  /* Archivo has a width axis; headings use its wide end. */
+  .display {
+    font-stretch: 118%;
+    font-weight: 780;
+    letter-spacing: -0.025em;
+    line-height: 1.02;
+  }
+  .shell {
+    @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  }
+  .link {
+    @apply underline decoration-1 underline-offset-4 hover:decoration-[3px];
+  }
+  .btn {
+    @apply inline-flex min-h-11 items-center justify-center border-2 border-ink bg-ink px-5 py-2 text-center font-semibold text-white;
+  }
+  .btn:hover:not(:disabled) {
+    @apply bg-white text-ink;
+  }
+  .btn:disabled {
+    @apply opacity-60;
+  }
+  .btn-plain {
+    @apply bg-transparent text-ink;
+  }
+  .btn-plain:hover:not(:disabled) {
+    @apply bg-ink text-white;
+  }
+  .input {
+    @apply block min-h-11 w-full border-2 border-ink bg-white px-3 py-2 text-base text-ink;
+  }
+  .input:focus-visible {
+    outline-offset: 0;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-alert;
+  }
+}
