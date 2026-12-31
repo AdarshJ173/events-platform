@@ -64,9 +64,11 @@ export function EventRow({ event, now }: { event: EventCard; now: Date }) {
             {event.title}
           </Link>
         </h3>
-        <p className="mt-1">
-          {EVENT_TYPE_LABELS[event.type]}, {event.city}
-          {note && <span className="ml-3 inline-block font-bold whitespace-nowrap text-alert">{note}</span>}
+        <p className="mt-1 flex flex-wrap gap-x-3">
+          <span>
+            {EVENT_TYPE_LABELS[event.type]}, {event.city}
+          </span>
+          {note && <span className="font-bold text-alert">{note}</span>}
         </p>
         <p className="mt-2 hidden max-w-prose text-soft sm:block">
           {event.summary}
