@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  admin
+  member
+}
+
+enum EventType {
+  workshop
+  webinar
+  bootcamp
+}
+
+enum EventStatus {
+  draft
+  pending_review
+  published
+  rejected
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  /// Always stored trimmed and lower-cased.
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(member)
+  createdAt    DateTime  @default(now())
+  sessions     Session[]
+  events       Event[]
+}
+
+model Session {
+  /// SHA-256 of the cookie token, so a leaked database holds no usable sessions.
+  tokenHash String   @id
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Event {
+  id              String      @id @default(cuid())
+  slug            String      @unique
+  title           String
+  summary         String
+  description     String
+  type            EventType
+  city            String
+  venue           String
+  /// UTC instants. `timezone` is the IANA zone they were entered in and are shown in.
+  startsAt        DateTime
+  endsAt          DateTime
+  timezone        String
+  /// Null means unlimited.
+  capacity        Int?
+  /// Kept in step with registrations inside the same transaction; guards capacity.
+  registeredCount Int         @default(0)
+  bannerKey       String
+  thumbnailKey    String
+  status          EventStatus @default(draft)
+  rejectionReason String?
+  submittedAt     DateTime?
+  /// First time the event went public. Never cleared.
+  publishedAt     DateTime?
+  /// Bumped on every write; stops stale edits and stale approvals.
+  version         Int         @default(1)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  ownerId         String
+  owner           User        @relation(fields: [ownerId], references: [id], onDelete: Restrict)
+
+  registrations Registration[]
+
+  @@index([status, startsAt])
+  @@index([status, endsAt])
+  @@index([ownerId])
+  @@index([bannerKey])
+  @@index([thumbnailKey])
+}
+
+model Registration {
+  id        String   @id @default(cuid())
+  eventId   String
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  name      String
+  /// Always stored trimmed and lower-cased.
+  email     String
+  phone     String
+  createdAt DateTime @default(now())
+
+  @@unique([eventId, email])
+}
